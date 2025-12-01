@@ -1,0 +1,54 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Edit supplier</title>
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}" />
+    <style>
+      .form-card{max-width:720px;margin:36px auto;padding:20px;background:#fff;border-radius:8px;border:1px solid rgba(0,0,0,0.04)}
+      .form-row{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+      .form-row input{padding:8px;border-radius:6px;border:1px solid #d3dce8}
+    </style>
+  </head>
+  <body>
+    <div style="padding:28px;">
+      <div class="form-card">
+        <h2 style="margin-top:0">Edit supplier — {{ supplier.name }}</h2>
+
+        <form method="post">
+          {% csrf_token %}
+          <div class="form-row">
+            <label style="width:120px">Name</label>
+            {{ form.name }}
+          </div>
+
+          <div class="form-row">
+            <label style="width:120px">Contact</label>
+            {{ form.contact }}
+          </div>
+
+          <div class="form-row">
+            <label style="width:120px">Contact person</label>
+            {{ form.contact_person }}
+          </div>
+
+          <div class="form-row">
+            <label style="width:120px">Address</label>
+            {{ form.address }}
+          </div>
+
+          {% if form.errors %}
+            <div style="color:#b91c1c;margin-bottom:12px">Please fix the errors shown.</div>
+          {% endif %}
+
+          <div style="display:flex;gap:8px;justify-content:flex-end">
+            <a class="btn secondary" href="{% url 'supplier-list' %}">Cancel</a>
+            <button class="btn" type="submit">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </body>
+</html>

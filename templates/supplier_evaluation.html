@@ -1,0 +1,152 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Supplier Evaluation</title>
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}" />
+    <style>
+      /* small helpers for supplier cards and form */
+      .supplier-card{background:#fff;border-radius:8px;padding:14px;border:1px solid rgba(12,18,33,0.06);display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+      .supplier-name{font-weight:700}
+      .small-muted{color:#6b7280;font-size:13px}
+      .eval-actions{display:flex;gap:8px;align-items:center}
+      .btn{background:var(--accent);color:white;border:0;padding:8px 10px;border-radius:6px;text-decoration:none;cursor:pointer}
+      .btn.secondary{background:#e6eefc;color:var(--accent);border:1px solid rgba(37,99,235,0.06)}
+      .eval-form{display:none;margin-top:10px;border-top:1px dashed rgba(0,0,0,0.06);padding-top:10px}
+      .eval-form.active{display:block}
+      .form-control{width:120px;padding:8px;border-radius:6px;border:1px solid #d3dce8}
+      textarea.form-control{width:100%;max-width:480px}
+    </style>
+  </head>
+  <body>
+    <div class="app-root">
+      <aside class="sidebar">
+        <div class="brand">Inventory Suite</div>
+        <nav class="nav-list">
+          <a class="nav-item" href="{% url 'stockm-dashboard' %}"><span class="nav-label">Stock Monitoring Dashboard</span></a>
+          <a class="nav-item active" href="{% url 'supplier-list' %}"><span class="nav-label">Supplier Evaluation</span></a>
+          <a class="nav-item" href="#procurement"><span class="nav-label">Procurement Reports</span></a>
+          <a class="nav-item" href="#notifications"><span class="nav-label">Notifications</span></a>
+        </nav>
+        <div class="sidebar-footer">v1.0</div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <h1 class="title">Supplier Evaluation</h1>
+        </header>
+
+        <section class="page-body">
+          <p class="small-muted">Below is a list of suppliers. Click <strong>Evaluate</strong> to add a rating (out of 5.0) and notes for a supplier, or "View" to see past evaluations.</p>
+
+          <div style="max-width:1200px;margin-top:10px">
+            <!-- Add Supplier form (toggleable) -->
+            <div style="margin-bottom:14px; display:flex;align-items:flex-start;gap:12px;">
+              <button id="toggleAddSupplier" class="btn secondary">Add Supplier</button>
+              <div id="addSupplierForm" style="display:none;min-width:360px;">
+                <form method="post">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="create_supplier" />
+                  <div style="display:flex;gap:8px;align-items:center">
+                    <input type="text" name="name" value="{{ supplier_form.name.value|default_if_none:'' }}" placeholder="Name" class="form-control" style="width:100%" required />
+                    <input type="text" name="contact" value="{{ supplier_form.contact.value|default_if_none:'' }}" placeholder="Contact" class="form-control" style="width:220px" />
+                    <input type="text" name="contact_person" value="{{ supplier_form.contact_person.value|default_if_none:'' }}" placeholder="Contact person" class="form-control" style="width:220px" />
+                  </div>
+                  <div style="display:flex;gap:8px;margin-top:8px">
+                    <textarea name="address" class="form-control" placeholder="Address (optional)" style="min-width:360px">{{ supplier_form.address.value|default_if_none:'' }}</textarea>
+                    <button class="btn" type="submit">Create</button>
+                  </div>
+                  {% if supplier_form.errors %}
+                    <div style="color:#b91c1c;margin-top:8px">
+                      {% for field, errors in supplier_form.errors.items %}
+                        <div><strong>{{ field }}:</strong> {{ errors|join:", " }}</div>
+                      {% endfor %}
+                    </div>
+                  {% endif %}
+                </form>
+              </div>
+            </div>
+            {% for supplier in suppliers %}
+              <div class="supplier-card">
+                <div>
+                  <div class="supplier-name">{{ supplier.name }}</div>
+                  {% if supplier.contact %}
+                      {% if supplier.contact_person %}
+                        <div class="small-muted">{{ supplier.contact_person }}</div>
+                      {% endif %}
+                      {% if supplier.contact %}
+                        <div class="small-muted">{{ supplier.contact }}</div>
+                      {% endif %}
+                      {% if supplier.address %}
+                        <div class="small-muted">{{ supplier.address }}</div>
+                      {% endif %}
+                  {% endif %}
+                </div>
+
+                <div class="eval-actions">
+                  <a class="btn secondary" href="{% url 'supplier-detail' supplier.pk %}">View</a>
+                  <a class="btn secondary" href="{% url 'supplier-edit' supplier.pk %}">Edit</a>
+
+                  <form method="post" action="{% url 'supplier-delete' supplier.pk %}" style="display:inline" onsubmit="return confirm('Delete supplier "{{ supplier.name }}"? This action cannot be undone.')">
+                    {% csrf_token %}
+                    <button class="btn secondary" type="submit" style="background:#ef4444;color:#fff;border:0;padding:8px 10px;border-radius:6px">Delete</button>
+                  </form>
+
+                  <button class="btn" type="button" data-toggle-form="form-{{ supplier.pk }}">Evaluate</button>
+                </div>
+              </div>
+
+              <form method="post" class="eval-form" id="form-{{ supplier.pk }}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="evaluate" />
+                <input type="hidden" name="supplier_id" value="{{ supplier.pk }}" />
+                <label style="display:block;margin-bottom:8px;font-weight:600">Rating (0.0 — 5.0)</label>
+                <input name="rating" type="number" step="0.1" min="0.0" max="5.0" class="form-control" required />
+                <div style="height:8px"></div>
+                <textarea name="notes" class="form-control" placeholder="Write evaluation notes (what went well, concerns, or recommended actions)"></textarea>
+                <div style="height:8px"></div>
+                <button class="btn" type="submit">Save evaluation</button>
+              </form>
+
+            {% empty %}
+              <p>No suppliers yet. Create suppliers first to add evaluations.</p>
+            {% endfor %}
+          </div>
+
+        </section>
+      </main>
+    </div>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', function(){
+        // toggle Add Supplier form
+        var toggleAdd = document.getElementById('toggleAddSupplier');
+        if(toggleAdd){
+          toggleAdd.addEventListener('click', function(){
+            var f = document.getElementById('addSupplierForm');
+            if(!f) return;
+            f.style.display = (f.style.display === 'none' || f.style.display === '') ? 'block' : 'none';
+          });
+
+          // If server-side validation returned errors, open the form
+          {% if supplier_form.errors %}
+            var f = document.getElementById('addSupplierForm'); if(f) f.style.display = 'block';
+          {% endif %}
+        }
+
+        document.querySelectorAll('[data-toggle-form]').forEach(function(btn){
+          btn.addEventListener('click', function(){
+            var id = btn.getAttribute('data-toggle-form');
+            var form = document.getElementById(id);
+            if(!form) return;
+            form.classList.toggle('active');
+            // scroll into view when opened
+            if(form.classList.contains('active')) form.scrollIntoView({behavior:'smooth', block:'center'});
+          });
+        });
+      });
+    </script>
+  </body>
+</html>
