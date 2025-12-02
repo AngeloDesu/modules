@@ -94,10 +94,7 @@
                   <a class="btn secondary" href="{% url 'supplier-detail' supplier.pk %}">View</a>
                   <a class="btn secondary" href="{% url 'supplier-edit' supplier.pk %}">Edit</a>
 
-                  <form method="post" action="{% url 'supplier-delete' supplier.pk %}" style="display:inline" onsubmit="return confirm('Delete supplier "{{ supplier.name }}"? This action cannot be undone.')">
-                    {% csrf_token %}
-                    <button class="btn secondary" type="submit" style="background:#ef4444;color:#fff;border:0;padding:8px 10px;border-radius:6px">Delete</button>
-                  </form>
+                  <!-- Delete button removed from Supplier Evaluation UI to prevent accidental deletes -->
 
                   <button class="btn" type="button" data-toggle-form="form-{{ supplier.pk }}">Evaluate</button>
                 </div>

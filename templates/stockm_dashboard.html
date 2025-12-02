@@ -40,6 +40,31 @@
 
 				<section class="page-body">
 					<div style="max-width:1200px">
+						<!-- Optional: an area for quick actions or add-product form (moved above main panels) -->
+						<div style="margin-bottom:18px" class="panel">
+								<div class="panel-title">Quick actions & add product</div>
+								<div class="muted">Add a product with its current stock and reorder level — products that reach {{ threshold_percent }}% of reorder level will be shown as low stock.</div>
+
+								<div style="margin-top:12px;display:flex;gap:12px;align-items:flex-start">
+									<form method="post" style="display:flex;gap:8px;align-items:center">
+										{% csrf_token %}
+										<input type="hidden" name="action" value="create_product" />
+										<input type="text" name="name" placeholder="Product name" class="form-control" required />
+										<input type="number" name="current_stock" placeholder="Current" class="form-control" min="0" style="width:110px" required />
+										<input type="number" name="reorder_level" placeholder="Reorder" class="form-control" min="0" style="width:110px" required />
+										<button class="btn" type="submit">Add product</button>
+									</form>
+
+									<div style="flex:1">
+										{% if products.count > 0 %}
+											<div style="font-size:13px;color:#6b7280">Total products: <strong>{{ products.count }}</strong> &middot; Low stock suggestions: <strong>{{ low_stock_products|length }}</strong></div>
+										{% else %}
+											<div class="placeholder">No products yet — add one to start tracking stock levels.</div>
+										{% endif %}
+									</div>
+								</div>
+						</div>
+
 						<div class="grid">
 							<!-- Left: Notifications / Alerts -->
 							<div class="panel">
@@ -111,30 +136,7 @@
 														</div>
 						</div>
 
-												<!-- Optional: an area for quick actions or add-product form -->
-												<div style="margin-top:18px" class="panel">
-														<div class="panel-title">Quick actions & add product</div>
-														<div class="muted">Add a product with its current stock and reorder level — products that reach {{ threshold_percent }}% of reorder level will be shown as low stock.</div>
-
-														<div style="margin-top:12px;display:flex;gap:12px;align-items:flex-start">
-															<form method="post" style="display:flex;gap:8px;align-items:center">
-																{% csrf_token %}
-																<input type="hidden" name="action" value="create_product" />
-																<input type="text" name="name" placeholder="Product name" class="form-control" required />
-																<input type="number" name="current_stock" placeholder="Current" class="form-control" min="0" style="width:110px" required />
-																<input type="number" name="reorder_level" placeholder="Reorder" class="form-control" min="0" style="width:110px" required />
-																<button class="btn" type="submit">Add product</button>
-															</form>
-
-															<div style="flex:1">
-																{% if products.count > 0 %}
-																	<div style="font-size:13px;color:#6b7280">Total products: <strong>{{ products.count }}</strong> &middot; Low stock suggestions: <strong>{{ low_stock_products|length }}</strong></div>
-																{% else %}
-																	<div class="placeholder">No products yet — add one to start tracking stock levels.</div>
-																{% endif %}
-															</div>
-														</div>
-												</div>
+                        
 					</div>
 				</section>
 			</main>
