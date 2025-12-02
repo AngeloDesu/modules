@@ -122,33 +122,9 @@
     </div>
 
     <script>
-      document.addEventListener('DOMContentLoaded', function(){
-        // toggle Add Supplier form
-        var toggleAdd = document.getElementById('toggleAddSupplier');
-        if(toggleAdd){
-          toggleAdd.addEventListener('click', function(){
-            var f = document.getElementById('addSupplierForm');
-            if(!f) return;
-            f.style.display = (f.style.display === 'none' || f.style.display === '') ? 'block' : 'none';
-          });
-
-          // If server-side validation returned errors, open the form
-          {% if supplier_form.errors %}
-            var f = document.getElementById('addSupplierForm'); if(f) f.style.display = 'block';
-          {% endif %}
-        }
-
-        document.querySelectorAll('[data-toggle-form]').forEach(function(btn){
-          btn.addEventListener('click', function(){
-            var id = btn.getAttribute('data-toggle-form');
-            var form = document.getElementById(id);
-            if(!form) return;
-            form.classList.toggle('active');
-            // scroll into view when opened
-            if(form.classList.contains('active')) form.scrollIntoView({behavior:'smooth', block:'center'});
-          });
-        });
-      });
+      // Flag for server-side validation: if true the external script will open the Add Supplier form on load
+      window._supplierEval_openAddOnErrors = {% if supplier_form.errors %}true{% else %}false{% endif %};
     </script>
+    <script src="{% static 'css/js/supplier_evaluation.js' %}"></script>
   </body>
 </html>
