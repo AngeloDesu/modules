@@ -14,5 +14,8 @@ urlpatterns = [
     path("suppliers/<int:pk>/delete/", views.supplier_delete, name="supplier-delete"),
     # notifications and procurement reports
     path("notifications/", views.notifications, name="notifications"),
+    path("notifications/mark-read/<int:pk>/", views.mark_notification_read, name="notifications-mark-read"),
+    path("notifications/mark-unread/<int:pk>/", views.mark_notification_unread, name="notifications-mark-unread"),
+    path("notifications/mark-all-read/", views.mark_all_notifications_read, name="notifications-mark-all-read"),
     path("procurements/", views.procurements, name="procurements"),
 ]

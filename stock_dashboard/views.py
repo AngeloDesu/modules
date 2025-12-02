@@ -142,20 +142,58 @@ def notifications(request):
 
     Each notification is a plain message like: "Acme Supplies Ltd got a 4.5/5.0".
     """
-    # fetch recent evaluations (most recent first)
-    recent = SupplierEvaluation.objects.select_related('supplier').order_by('-created_at')[:100]
+    # support optional filter: ?filter=unread|read|all (default all)
+    f = request.GET.get('filter', 'all')
+    if f == 'unread':
+        recent_qs = SupplierEvaluation.objects.filter(read=False).select_related('supplier').order_by('-created_at')
+    elif f == 'read':
+        recent_qs = SupplierEvaluation.objects.filter(read=True).select_related('supplier').order_by('-created_at')
+    else:
+        # default 'all' — show unread items first, then newest
+        recent_qs = SupplierEvaluation.objects.select_related('supplier').order_by('read', '-created_at')
+
+    recent = list(recent_qs[:200])
 
     notifications = [
         {
+            'id': ev.pk,
+            'supplier_id': ev.supplier.pk,
             'supplier_name': ev.supplier.name,
             'rating': ev.rating,
             'notes': ev.notes,
             'created_at': ev.created_at,
+            'read': getattr(ev, 'read', False),
         }
         for ev in recent
     ]
 
     return render(request, 'notifications.html', {'notifications': notifications})
+
+
+def mark_notification_read(request, pk):
+    if request.method != 'POST':
+        return HttpResponseBadRequest('POST required')
+    ev = get_object_or_404(SupplierEvaluation, pk=pk)
+    ev.read = True
+    ev.save()
+    # preserve filter param if present
+    return redirect(request.META.get('HTTP_REFERER', '/notifications/'))
+
+
+def mark_notification_unread(request, pk):
+    if request.method != 'POST':
+        return HttpResponseBadRequest('POST required')
+    ev = get_object_or_404(SupplierEvaluation, pk=pk)
+    ev.read = False
+    ev.save()
+    return redirect(request.META.get('HTTP_REFERER', '/notifications/'))
+
+
+def mark_all_notifications_read(request):
+    if request.method != 'POST':
+        return HttpResponseBadRequest('POST required')
+    SupplierEvaluation.objects.filter(read=False).update(read=True)
+    return redirect(request.META.get('HTTP_REFERER', '/notifications/'))
 
 
 def procurements(request):

@@ -22,9 +22,12 @@
 					<a class="nav-item" href="{% url 'procurements' %}">
 						<span class="nav-label">Procurement Reports</span>
 					</a>
-					<a class="nav-item" href="{% url 'notifications' %}">
-						<span class="nav-label">Notifications</span>
-					</a>
+										<a class="nav-item" href="{% url 'notifications' %}">
+												<span class="nav-label">Notifications</span>
+												{% if unread_notifications_count and unread_notifications_count > 0 %}
+													<span class="notif-badge">{{ unread_notifications_count }}</span>
+												{% endif %}
+										</a>
 				</nav>
 
 				<div class="sidebar-footer">v1.0</div>

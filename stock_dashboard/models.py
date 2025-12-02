@@ -15,6 +15,8 @@ class Supplier(models.Model):
 class SupplierEvaluation(models.Model):
 	supplier = models.ForeignKey(Supplier, on_delete=models.CASCADE, related_name='evaluations')
 	rating = models.DecimalField(max_digits=3, decimal_places=1)  # e.g. 4.5
+	# notification read/unread flag for supplier evaluations
+	read = models.BooleanField(default=False)
 	notes = models.TextField(blank=True)
 	created_at = models.DateTimeField(auto_now_add=True)
 
