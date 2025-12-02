@@ -1,5 +1,4 @@
 from django.urls import path
-from django.contrib.auth import views as auth_views
 from . import views
 
 urlpatterns = [
@@ -13,4 +12,7 @@ urlpatterns = [
     path("suppliers/<int:pk>/", views.supplier_detail, name="supplier-detail"),
     path("suppliers/<int:pk>/edit/", views.supplier_edit, name="supplier-edit"),
     path("suppliers/<int:pk>/delete/", views.supplier_delete, name="supplier-delete"),
+    # notifications and procurement reports
+    path("notifications/", views.notifications, name="notifications"),
+    path("procurements/", views.procurements, name="procurements"),
 ]

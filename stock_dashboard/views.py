@@ -1,8 +1,9 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from .models import Supplier, SupplierEvaluation, Product
+from django.db.models import Avg, Count
 from django.http import HttpResponseBadRequest
 from django import forms
-from django.contrib.auth.decorators import login_required
+# removed login_required so dashboard is public
 
 class SupplierEvaluationForm(forms.ModelForm):
     class Meta:
@@ -99,7 +100,6 @@ def supplier_delete(request, pk):
  
 
 
-@login_required
 def stockm_dashboard(request):
     """Render the stock monitoring dashboard (placeholders for now)."""
     # support simple product creation via POST: action=create_product
@@ -135,5 +135,53 @@ def stockm_dashboard(request):
         'threshold_percent': int(low_stock_threshold * 100),
     }
     return render(request, 'stockm_dashboard.html', context)
+
+
+def notifications(request):
+    """Show recent supplier evaluation notifications.
+
+    Each notification is a plain message like: "Acme Supplies Ltd got a 4.5/5.0".
+    """
+    # fetch recent evaluations (most recent first)
+    recent = SupplierEvaluation.objects.select_related('supplier').order_by('-created_at')[:100]
+
+    notifications = [
+        {
+            'supplier_name': ev.supplier.name,
+            'rating': ev.rating,
+            'notes': ev.notes,
+            'created_at': ev.created_at,
+        }
+        for ev in recent
+    ]
+
+    return render(request, 'notifications.html', {'notifications': notifications})
+
+
+def procurements(request):
+    """Show simple supplier performance metrics for procurement reporting.
+
+    For each supplier we compute average rating (1 decimal) and evaluation count.
+    """
+    suppliers = Supplier.objects.all().annotate(
+        evaluation_count=Count('evaluations'),
+        average_rating=Avg('evaluations__rating')
+    ).order_by('-average_rating')
+
+    # format average as 1 decimal or show None -> 'N/A'
+    results = []
+    for s in suppliers:
+        avg = s.average_rating
+        results.append({
+            'id': s.pk,
+            'name': s.name,
+            'contact': s.contact,
+            'contact_person': s.contact_person,
+            'address': s.address,
+            'average_rating': round(float(avg), 1) if avg is not None else None,
+            'evaluation_count': s.evaluation_count,
+        })
+
+    return render(request, 'procurements.html', {'suppliers': results})
 
 

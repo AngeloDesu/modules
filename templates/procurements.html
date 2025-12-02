@@ -1,0 +1,73 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Procurement Reports</title>
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}" />
+    <style>
+      .panel{background:#fff;border-radius:8px;padding:12px;border:1px solid rgba(0,0,0,0.04);margin-bottom:12px}
+      .muted{color:#6b7280}
+      table{width:100%;border-collapse:collapse}
+      th,td{padding:10px;border-top:1px solid rgba(0,0,0,0.04)}
+    </style>
+  </head>
+  <body>
+    <div class="app-root">
+      <aside class="sidebar">
+        <div class="brand">Inventory Suite</div>
+        <nav class="nav-list">
+          <a class="nav-item" href="{% url 'stockm-dashboard' %}"><span class="nav-label">Stock Monitoring Dashboard</span></a>
+          <a class="nav-item" href="{% url 'supplier-list' %}"><span class="nav-label">Supplier Evaluation</span></a>
+          <a class="nav-item active" href="{% url 'procurements' %}"><span class="nav-label">Procurement Reports</span></a>
+          <a class="nav-item" href="{% url 'notifications' %}"><span class="nav-label">Notifications</span></a>
+        </nav>
+        <div class="sidebar-footer">v1.0</div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <h1 class="title">Procurement Reports — Supplier Performance</h1>
+        </header>
+
+        <section class="page-body" style="max-width:1100px">
+          <p class="muted">Supplier performance metrics (average rating and evaluation counts).</p>
+
+          <div style="margin-top:12px" class="panel">
+            {% if suppliers %}
+              <table>
+                <thead>
+                  <tr style="text-align:left;color:#6b7280;font-weight:700">
+                    <th>Supplier</th>
+                    <th style="min-width:140px">Average rating</th>
+                    <th style="min-width:140px"># Evaluations</th>
+                    <th>Contact</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for s in suppliers %}
+                    <tr>
+                      <td>{{ s.name }}</td>
+                      <td>{% if s.average_rating is not None %}{{ s.average_rating }} / 5.0{% else %}<span class="muted">N/A</span>{% endif %}</td>
+                      <td>{% if s.evaluation_count %}{{ s.evaluation_count }}{% else %}0{% endif %}</td>
+                      <td>
+                        {% if s.contact_person %}{{ s.contact_person }} — {% endif %}
+                        {{ s.contact }}
+                      </td>
+                      <td><a class="btn secondary" href="{% url 'supplier-detail' s.id %}">View</a></td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            {% else %}
+              <div class="muted">No suppliers yet — add suppliers and evaluations to populate this report.</div>
+            {% endif %}
+          </div>
+
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
