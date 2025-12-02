@@ -46,14 +46,14 @@
 								<div class="muted">Add a product with its current stock and reorder level — products that reach {{ threshold_percent }}% of reorder level will be shown as low stock.</div>
 
 								<div style="margin-top:12px;display:flex;gap:12px;align-items:flex-start">
-									<form method="post" style="display:flex;gap:8px;align-items:center">
+									<!-- <form method="post" style="display:flex;gap:8px;align-items:center">
 										{% csrf_token %}
 										<input type="hidden" name="action" value="create_product" />
 										<input type="text" name="name" placeholder="Product name" class="form-control" required />
 										<input type="number" name="current_stock" placeholder="Current" class="form-control" min="0" style="width:110px" required />
 										<input type="number" name="reorder_level" placeholder="Reorder" class="form-control" min="0" style="width:110px" required />
 										<button class="btn" type="submit">Add product</button>
-									</form>
+									</form> -->
 
 									<div style="flex:1">
 										{% if products.count > 0 %}
